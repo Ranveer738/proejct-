@@ -1,0 +1,79 @@
+from groq import generate_response
+import time
+
+def product_prompt_activity():
+    print("=" * 70)
+    print("PROMPT ENGINEERING LAB: TEMPERATURE, INSTRUCTIONS & PERSONAS")
+    print("=" * 70)
+
+    print("\nPART 1: TEMPERATURE EXPLORATION")
+    product = input("Enter a product idea (e.g., smart water bottle, solar backpack): ").strip()
+    base = f"Write a catchy one-sentence marketing tagline for: {product}"
+
+    for t, label in [(0.2, "LOW (0.2) - Focused"),
+                     (0.6, "MEDIUM (0.6) - Balanced"),
+                     (1.0, "HIGH (1.0) - Wild & Creative")]:
+        print(f"\n--- {label} ---")
+        reply = generate_response(base, temperature=t, max_tokens=512)
+        print(reply)
+        print(f"[Word count: {len(reply.split())}]")
+        time.sleep(1)
+
+    print("\nPART 2: INSTRUCTION-BASED PROMPTS")
+    audience = input("Choose a target audience (e.g., gamers, busy parents, students): ").strip()
+    prompts = [
+        f"List 3 key features of {product} that would appeal to {audience}.",
+        f"Write a 2-sentence elevator pitch for {product} aimed at {audience}.",
+        f"List 3 reasons {audience} might hesitate to buy {product}.",
+        f"Write a short, funny social media post promoting {product} to {audience}."
+    ]
+
+    for i, p in enumerate(prompts, 1):
+        print(f"\n--- INSTRUCTION {i} ---\n{p}")
+        reply = generate_response(p, temperature=0.7, max_tokens=512)
+        print(reply)
+        print(f"[Word count: {len(reply.split())}]")
+        time.sleep(1)
+
+    print("\nPART 3: YOUR OWN PROMPT + PERSONA")
+    persona = input("Pick a persona (e.g., Pirate, Strict CEO, Hype YouTuber): ").strip()
+    custom = input("Enter your instruction-based prompt: ").strip()
+    full_prompt = f"Act as a {persona}. {custom}"
+
+    try:
+        temp = float(input("Set temperature (0.1 to 1.0): ").strip())
+        if not (0.1 <= temp <= 1.0):
+            raise ValueError
+    except ValueError:
+        print("Invalid temperature. Using 0.7.")
+        temp = 0.7
+
+    print(f"\n--- {persona.upper()} @ TEMP {temp} ---")
+    reply = generate_response(full_prompt, temperature=temp, max_tokens=512)
+    print(reply)
+    print(f"[Word count: {len(reply.split())}]")
+
+    print("\nREFLECTION:")
+    print("1) How did the tagline change from temperature 0.2 to 1.0?")
+    print("2) How did naming a target audience sharpen the responses?")
+    print("3) How much did the persona change the tone of your custom prompt?")
+    print("\nCHALLENGE: Try chaining prompts:")
+    print("Generate a product name -> write a script for a 15-second ad -> translate it into another tone.")
+
+def pseudo_stream(text, delay=0.013):
+    for ch in text:
+        print(ch, end="", flush=True)
+        time.sleep(delay)
+    print()
+
+def bonus_stream():
+    choice = input("\nBONUS: streaming-like output? (y/n): ").lower().strip()
+    if choice == "y":
+        p = input("Enter a prompt: ").strip()
+        out = generate_response(p, temperature=0.7, max_tokens=512)
+        print("\nStreaming-like response:")
+        pseudo_stream(out)
+
+if __name__ == "__main__":
+    product_prompt_activity()
+    bonus_stream()
