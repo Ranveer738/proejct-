@@ -1,0 +1,71 @@
+from groq import generate_response
+# switch to:
+# from hf import generate_response
+
+def run():
+    review = input("Enter a short movie or product review: ").strip()
+
+    # Addition 1: Basic input check
+    if not review:
+        print("No review entered. Exiting.")
+        return
+
+    # 1. Zero-shot example
+    zero_shot = f"Classify the sentiment of this review as Positive, Negative, or Neutral: '{review}'"
+    print("\n--- ZERO-SHOT LEARNING ---")
+    print(f"Response: {generate_response(zero_shot, temperature=0.2, max_tokens=256)}")
+
+    # 2. One-shot example
+    one_shot = f"""Example:
+Review: "The headphones sound amazing and fit comfortably."
+Sentiment: Positive
+
+Now you try:
+Review: "{review}"
+Sentiment:"""
+    print("\n--- ONE-SHOT LEARNING ---")
+    print(f"Response: {generate_response(one_shot, temperature=0.2, max_tokens=256)}")
+
+    # 3. Few-shot example (3 examples covering all classes)
+    few_shot = f"""Example 1:
+Review: "The headphones sound amazing and fit comfortably."
+Sentiment: Positive
+
+Example 2:
+Review: "Stopped working after two days. Total waste of money."
+Sentiment: Negative
+
+Example 3:
+Review: "It arrived on time and works as described."
+Sentiment: Neutral
+
+Now you try:
+Review: "{review}"
+Sentiment:"""
+    print("\n--- FEW-SHOT LEARNING ---")
+    print(f"Response: {generate_response(few_shot, temperature=0.3, max_tokens=256)}")
+
+    # 4. Addition 2: Chain-of-Thought (step-by-step reasoning)
+    cot_prompt = f"""Analyze the sentiment of the review step by step before giving the final label.
+Review: "{review}"
+1. Key opinion words:
+2. Overall tone:
+3. Final Sentiment (Positive, Negative, or Neutral):"""
+    print("\n--- CHAIN-OF-THOUGHT PROMPTING ---")
+    print(f"Response: {generate_response(cot_prompt, temperature=0.3, max_tokens=512)}")
+
+    # 5. Creative task
+    creative_prompt = f"""Rewrite the review in a dramatic, overly poetic style in one sentence.
+
+Example 1:
+Original: "The pizza was cold."
+Rewritten: "Alas, the sacred pie arrived devoid of warmth, chilling my very soul."
+
+Original: "{review}"
+Rewritten:"""
+    print("\n--- CREATIVE FEW-SHOT EXAMPLE ---")
+    print(f"Response: {generate_response(creative_prompt, temperature=0.9, max_tokens=256)}")
+
+
+if __name__ == "__main__":
+    run()
