@@ -1,0 +1,42 @@
+from grog import generate_response
+# switch to:
+# from hf import generate_response
+def bias_mitigation_activity():
+    print("-------------Bias-Mitigation-Activity--------------")
+    prompt = input("Enter a prompt to explore bias...").strip()
+    if not prompt:
+        print("Enter a Prompt:")
+        return 
+    initial_response = generate_response(prompt, temperature=0.3, max_tokens=1024)
+    print("Initial Ai response",initial_response)
+    modified_prompt=input("modify the prompt to make it neutral")
+    if modified_prompt:
+        modified_Response=generate_response(modified_prompt,temperature=0.3,max_tokens=512)
+        print("Modified ai response",modified_Response)
+    else:
+        print("No modified prompt entered")
+def token_limitactivity():
+    print("token limit activity")
+    long_prompt = input("Enter a long prompt...").strip()
+    if long_prompt:
+        long_response = generate_response(long_prompt, temperature=0.3, max_tokens=1024)
+        preview = (long_response[:500] + "...") if len(long_response) > 500 else long_response
+        print(preview)
+    else:
+        print("no long prompt")
+    short_prompt=input("Now condense the prompt to be very concise")
+    if short_prompt:
+        short_Response=generate_response(short_prompt,temperature=0.4,max_tokens=512)
+        print("short resposne is",short_Response)
+    else:
+        print("there is no condense input")
+def main():
+    print("1) Bias Mitigation")
+    print("2) Token Limits")
+    choice = input("> ").strip()
+    if choice == "1":
+        bias_mitigation_activity()
+    elif choice == "2":
+         token_limitactivity()
+if __name__ == "__main__":
+    main()
